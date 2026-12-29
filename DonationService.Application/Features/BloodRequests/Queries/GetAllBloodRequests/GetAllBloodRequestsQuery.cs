@@ -1,0 +1,3 @@
+﻿namespace DonationService.Application.Features.BloodRequests.Queries.GetAllBloodRequests;
+
+public record GetAllBloodRequestsQuery;

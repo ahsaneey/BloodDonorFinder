@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/DonationService/">
+    <Project Path="DonationService.Api/DonationService.Api.csproj" />
+    <Project Path="DonationService.Application/DonationService.Application.csproj" />
+    <Project Path="DonationService.Domain/DonationService.Domain.csproj" />
+    <Project Path="DonationService.Infrastructure/DonationService.Infrastructure.csproj" />
+  </Folder>
+</Solution>

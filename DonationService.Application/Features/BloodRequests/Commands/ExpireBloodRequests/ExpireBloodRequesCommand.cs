@@ -1,0 +1,3 @@
+﻿namespace DonationService.Application.Features.BloodRequests.Commands.ExpireBloodRequests;
+
+public record ExpireBloodRequestsCommand;
