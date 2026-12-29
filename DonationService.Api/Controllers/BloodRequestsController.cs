@@ -1,5 +1,7 @@
-﻿using DonationService.Application.Features.BloodRequests.Queries.GetAllBloodRequests;
+﻿
+using DonationService.Application.Features.BloodRequests.Queries.GetAllBloodRequests;
 using DonationService.Application.Features.BloodRequests.Commands.CreateBloodRequest;
+using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
 
 namespace DonationService.Api.Controllers;
@@ -10,15 +12,16 @@ public class BloodRequestsController : ControllerBase
 {
     private readonly GetAllBloodRequestsHandler _handler;
     private readonly CreateBloodRequestHandler _createHandler;
-
-
+    private readonly IValidator<CreateBloodRequestCommand> _validator;
 
     public BloodRequestsController(
         GetAllBloodRequestsHandler handler,
-        CreateBloodRequestHandler createHandler)
+        CreateBloodRequestHandler createHandler,
+        IValidator<CreateBloodRequestCommand> validator)
     {
         _handler = handler;
         _createHandler = createHandler;
+        _validator = validator;
     }
 
     [HttpGet]
@@ -33,20 +36,41 @@ public class BloodRequestsController : ControllerBase
 
         return Ok(requests);
     }
+
     [HttpPost]
     public async Task<IActionResult> Create(
-    CreateBloodRequestCommand command,
-    CancellationToken cancellationToken)
+        CreateBloodRequestCommand command,
+        CancellationToken cancellationToken)
     {
+        // Step 1: Validate incoming command
+        var validationResult = await _validator.ValidateAsync(
+            command,
+            cancellationToken);
+
+        // Step 2: If validation fails, return 400 Bad Request
+        if (!validationResult.IsValid)
+        {
+            return BadRequest(new
+            {
+                Errors = validationResult.Errors.Select(error => new
+                {
+                    Property = error.PropertyName,
+                    Message = error.ErrorMessage
+                })
+            });
+        }
+
         // Temporary development user ID
         var requesterUserId = Guid.Parse(
             "11111111-1111-1111-1111-111111111111");
 
+        // Step 3: Execute command handler
         var requestId = await _createHandler.Handle(
             command,
             requesterUserId,
             cancellationToken);
 
+        // Step 4: Return successful response
         return CreatedAtAction(
             nameof(GetAll),
             new { id = requestId },

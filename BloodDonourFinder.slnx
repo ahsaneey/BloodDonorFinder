@@ -5,4 +5,7 @@
     <Project Path="DonationService.Domain/DonationService.Domain.csproj" />
     <Project Path="DonationService.Infrastructure/DonationService.Infrastructure.csproj" />
   </Folder>
+  <Folder Name="/Solution Items/">
+    <File Path=".gitignore" />
+  </Folder>
 </Solution>

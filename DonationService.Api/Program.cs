@@ -1,5 +1,7 @@
 using DonationService.Application.Features.BloodRequests.Commands.CreateBloodRequest;
 using DonationService.Application.Features.BloodRequests.Queries.GetAllBloodRequests;
+using FluentValidation;
+using DonationService.Application.Features.BloodRequests.Commands.CreateBloodRequest;
 using DonationService.Application.Interfaces;
 using DonationService.Infrastructure.Persistence;
 using DonationService.Infrastructure.Repositories;
@@ -16,7 +18,9 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 builder.Services.AddScoped<IBloodRequestRepository, BloodRequestRepository>();
 builder.Services.AddScoped<GetAllBloodRequestsHandler>();
 builder.Services.AddScoped<CreateBloodRequestHandler>();
-
+builder.Services.AddScoped<
+    IValidator<CreateBloodRequestCommand>,
+    CreateBloodRequestValidator>();
 // Add services to the container.
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
