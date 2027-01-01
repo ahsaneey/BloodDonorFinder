@@ -13,21 +13,26 @@ public class BloodRequestsController : ControllerBase
     private readonly GetAllBloodRequestsHandler _handler;
     private readonly CreateBloodRequestHandler _createHandler;
     private readonly IValidator<CreateBloodRequestCommand> _validator;
+    private readonly ILogger<BloodRequestsController> _logger;
 
     public BloodRequestsController(
         GetAllBloodRequestsHandler handler,
         CreateBloodRequestHandler createHandler,
-        IValidator<CreateBloodRequestCommand> validator)
+        IValidator<CreateBloodRequestCommand> validator,
+        ILogger<BloodRequestsController> logger)
     {
         _handler = handler;
         _createHandler = createHandler;
         _validator = validator;
+        _logger = logger;
     }
 
     [HttpGet]
     public async Task<IActionResult> GetAll(
         CancellationToken cancellationToken)
     {
+        _logger.LogInformation("fetching all blood request");
+
         var query = new GetAllBloodRequestsQuery();
 
         var requests = await _handler.Handle(

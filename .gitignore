@@ -1,4 +1,3 @@
-
 # Build outputs
 [Bb]in/
 [Oo]bj/
@@ -17,3 +16,4 @@ secrets.json
 
 # Logs
 *.log
+**/Logs/
