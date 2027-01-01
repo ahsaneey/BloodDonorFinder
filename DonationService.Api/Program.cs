@@ -1,5 +1,6 @@
 using DonationService.Application.Features.BloodRequests.Commands.CreateBloodRequest;
 using DonationService.Application.Features.BloodRequests.Queries.GetAllBloodRequests;
+using DonationService.Api.Middleware;
 using FluentValidation;
 using Serilog;
 using DonationService.Application.Interfaces;
@@ -38,6 +39,9 @@ builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
+
+app.UseMiddleware<CorrelationIdMiddleware>();
+
 app.UseSerilogRequestLogging();
 
 // Configure the HTTP request pipeline.
