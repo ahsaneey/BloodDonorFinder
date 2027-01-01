@@ -5,10 +5,10 @@ namespace DonationService.Application.Features.BloodRequests.Queries.GetAllBlood
 
 public class GetAllBloodRequestsHandler
 {
-    private readonly IBloodRequestRepository _repository;
+    private readonly IBloodRequestReadRepository _repository;
 
     public GetAllBloodRequestsHandler(
-        IBloodRequestRepository repository)
+        IBloodRequestReadRepository repository)
     {
         _repository = repository;
     }

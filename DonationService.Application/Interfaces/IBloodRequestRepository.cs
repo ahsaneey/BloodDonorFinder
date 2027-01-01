@@ -10,9 +10,6 @@ public interface IBloodRequestRepository
 
     Task SaveChangesAsync(CancellationToken cancellationToken);
 
-    Task<List<BloodRequest>> GetAllAsync(
-        CancellationToken cancellationToken);
-
     Task AddAsync(
         BloodRequest bloodRequest,
         CancellationToken cancellationToken);

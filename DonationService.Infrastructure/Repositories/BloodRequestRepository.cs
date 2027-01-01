@@ -31,13 +31,6 @@ public class BloodRequestRepository : IBloodRequestRepository
     {
         await _context.SaveChangesAsync(cancellationToken);
     }
-    public async Task<List<BloodRequest>> GetAllAsync(
-    CancellationToken cancellationToken)
-    {
-        return await _context.BloodRequests
-            .AsNoTracking()
-            .ToListAsync(cancellationToken);
-    }
     public async Task AddAsync(
     BloodRequest bloodRequest,
     CancellationToken cancellationToken)

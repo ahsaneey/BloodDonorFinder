@@ -22,6 +22,7 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 
 // Register Repository
 builder.Services.AddScoped<IBloodRequestRepository, BloodRequestRepository>();
+builder.Services.AddScoped<IBloodRequestReadRepository,BloodRequestReadRepository>();
 builder.Services.AddScoped<GetAllBloodRequestsHandler>();
 builder.Services.AddScoped<CreateBloodRequestHandler>();
 builder.Services.AddScoped<IValidator<CreateBloodRequestCommand>,CreateBloodRequestValidator>();
