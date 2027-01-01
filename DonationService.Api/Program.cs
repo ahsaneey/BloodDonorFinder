@@ -14,6 +14,8 @@ Serilog.Debugging.SelfLog.Enable(Console.Error);
 
 Log.Logger = new LoggerConfiguration()
     .MinimumLevel.Information()
+    .MinimumLevel.Override("Microsoft", Serilog.Events.LogEventLevel.Warning)
+    .MinimumLevel.Override("System", Serilog.Events.LogEventLevel.Warning)
     .Enrich.FromLogContext()
     .Enrich.WithProperty("ServiceName", "DonationService")
     .WriteTo.Console()
