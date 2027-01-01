@@ -1,29 +1,19 @@
+using DonationService.Api.Common.Responses;
+using DonationService.Api.Middleware;
 using DonationService.Application.Features.BloodRequests.Commands.CreateBloodRequest;
 using DonationService.Application.Features.BloodRequests.Queries.GetAllBloodRequests;
-using DonationService.Api.Middleware;
-using FluentValidation;
-using Serilog;
 using DonationService.Application.Interfaces;
 using DonationService.Infrastructure.Persistence;
 using DonationService.Infrastructure.Repositories;
+using DonationService.Api.Extensions;
+using FluentValidation;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
 
-Serilog.Debugging.SelfLog.Enable(Console.Error);
-
-Log.Logger = new LoggerConfiguration()
-    .MinimumLevel.Information()
-    .MinimumLevel.Override("Microsoft", Serilog.Events.LogEventLevel.Warning)
-    .MinimumLevel.Override("System", Serilog.Events.LogEventLevel.Warning)
-    .Enrich.FromLogContext()
-    .Enrich.WithProperty("ServiceName", "DonationService")
-    .WriteTo.Console()
-    .WriteTo.File("Logs/log-.txt", rollingInterval: RollingInterval.Day)
-    .WriteTo.Seq("http://localhost:5341")
-    .CreateLogger();
-
-builder.Host.UseSerilog();
+builder.AddLoggingConfiguration();
 
 // Register PostgreSQL DbContext
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
@@ -37,7 +27,8 @@ builder.Services.AddScoped<CreateBloodRequestHandler>();
 builder.Services.AddScoped<IValidator<CreateBloodRequestCommand>,CreateBloodRequestValidator>();
 
 // Add services to the container.
-builder.Services.AddControllers();
+builder.Services.AddApiConfiguration();
+
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
@@ -45,6 +36,9 @@ var app = builder.Build();
 app.UseMiddleware<CorrelationIdMiddleware>();
 
 app.UseSerilogRequestLogging();
+
+app.UseMiddleware<ExceptionHandlingMiddleware>();
+app.UseStandardStatusCodePages();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())

@@ -1,6 +1,7 @@
-﻿
-using DonationService.Application.Features.BloodRequests.Queries.GetAllBloodRequests;
+﻿using DonationService.Application.Features.BloodRequests.Queries.GetAllBloodRequests;
 using DonationService.Application.Features.BloodRequests.Commands.CreateBloodRequest;
+using DonationService.Api.Common.Responses;
+using DonationService.Domain.Entities;
 using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
 
@@ -31,7 +32,7 @@ public class BloodRequestsController : ControllerBase
     public async Task<IActionResult> GetAll(
         CancellationToken cancellationToken)
     {
-        _logger.LogInformation("fetching all blood request");
+        _logger.LogInformation("Fetching all blood requests");
 
         var query = new GetAllBloodRequestsQuery();
 
@@ -39,7 +40,10 @@ public class BloodRequestsController : ControllerBase
             query,
             cancellationToken);
 
-        return Ok(requests);
+        return Ok(
+            ApiResponse<List<BloodRequest>>.SuccessResponse(
+                requests,
+                "Blood requests retrieved successfully"));
     }
 
     [HttpPost]
@@ -47,21 +51,23 @@ public class BloodRequestsController : ControllerBase
         CreateBloodRequestCommand command,
         CancellationToken cancellationToken)
     {
-        // Step 1: Validate incoming command
         var validationResult = await _validator.ValidateAsync(
             command,
             cancellationToken);
 
-        // Step 2: If validation fails, return 400 Bad Request
         if (!validationResult.IsValid)
         {
-            return BadRequest(new
+            var errors = validationResult.Errors.Select(error => new
             {
-                Errors = validationResult.Errors.Select(error => new
-                {
-                    Property = error.PropertyName,
-                    Message = error.ErrorMessage
-                })
+                Property = error.PropertyName,
+                Message = error.ErrorMessage
+            }).ToList();
+
+            return BadRequest(new ApiResponse<object>
+            {
+                Success = false,
+                Message = "Validation failed",
+                Data = errors
             });
         }
 
@@ -69,16 +75,16 @@ public class BloodRequestsController : ControllerBase
         var requesterUserId = Guid.Parse(
             "11111111-1111-1111-1111-111111111111");
 
-        // Step 3: Execute command handler
         var requestId = await _createHandler.Handle(
             command,
             requesterUserId,
             cancellationToken);
 
-        // Step 4: Return successful response
-        return CreatedAtAction(
-            nameof(GetAll),
-            new { id = requestId },
-            new { RequestId = requestId });
+        return StatusCode(
+            StatusCodes.Status201Created,
+            ApiResponse<object>.SuccessResponse(
+                new { RequestId = requestId },
+                "Blood request created successfully"));
     }
+    
 }
