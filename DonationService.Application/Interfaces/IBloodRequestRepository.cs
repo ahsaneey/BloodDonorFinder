@@ -13,4 +13,8 @@ public interface IBloodRequestRepository
     Task AddAsync(
         BloodRequest bloodRequest,
         CancellationToken cancellationToken);
+
+    Task<BloodRequest?> GetByIdAsync(
+   Guid requestId,
+   CancellationToken cancellationToken);
 }

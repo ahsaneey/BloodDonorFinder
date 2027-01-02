@@ -2,6 +2,7 @@ using DonationService.Api.Common.Responses;
 using DonationService.Api.Middleware;
 using DonationService.Application.Features.BloodRequests.Commands.CreateBloodRequest;
 using DonationService.Application.Features.BloodRequests.Queries.GetAllBloodRequests;
+using DonationService.Application.Features.BloodRequests.Commands.ApproveBloodRequest;
 using DonationService.Application.Interfaces;
 using DonationService.Infrastructure.Persistence;
 using DonationService.Infrastructure.Repositories;
@@ -23,8 +24,12 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 // Register Repository
 builder.Services.AddScoped<IBloodRequestRepository, BloodRequestRepository>();
 builder.Services.AddScoped<IBloodRequestReadRepository,BloodRequestReadRepository>();
+
 builder.Services.AddScoped<GetAllBloodRequestsHandler>();
 builder.Services.AddScoped<CreateBloodRequestHandler>();
+builder.Services.AddScoped<ApproveBloodRequestHandler>();
+
+
 builder.Services.AddScoped<IValidator<CreateBloodRequestCommand>,CreateBloodRequestValidator>();
 
 // Add services to the container.

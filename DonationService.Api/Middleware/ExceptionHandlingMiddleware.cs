@@ -1,5 +1,6 @@
 ﻿using System.Net;
 using DonationService.Api.Common.Responses;
+using DonationService.Application.Exceptions;
 
 namespace DonationService.Api.Middleware;
 
@@ -29,7 +30,31 @@ public class ExceptionHandlingMiddleware
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "An unexpected error occurred");
+            var (statusCode, message) = ex switch
+            {
+                NotFoundException =>
+                    (HttpStatusCode.NotFound, ex.Message),
+
+                ConflictException =>
+                    (HttpStatusCode.Conflict, ex.Message),
+
+                _ => (
+                    HttpStatusCode.InternalServerError,
+                    "An unexpected error occurred.")
+            };
+
+            if (statusCode == HttpStatusCode.InternalServerError)
+            {
+                _logger.LogError(
+                    ex, "An unexpected error occurred");
+            }
+            else
+            {
+                _logger.LogWarning(
+                    "Request failed with status {StatusCode}: {Message}",
+                    (int)statusCode,
+                    message);
+            }
 
             if (context.Response.HasStarted)
             {
@@ -47,11 +72,10 @@ public class ExceptionHandlingMiddleware
                     correlationId;
             }
 
-            context.Response.StatusCode =
-                (int)HttpStatusCode.InternalServerError;
+            context.Response.StatusCode = (int)statusCode;
 
-            var response = ApiResponse<object>.FailureResponse(
-                "An unexpected error occurred.");
+            var response =
+                ApiResponse<object>.FailureResponse(message);
 
             await context.Response.WriteAsJsonAsync(response);
         }

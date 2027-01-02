@@ -39,4 +39,13 @@ public class BloodRequestRepository : IBloodRequestRepository
             bloodRequest,
             cancellationToken);
     }
+    public async Task<BloodRequest?> GetByIdAsync(
+    Guid requestId,
+    CancellationToken cancellationToken)
+    {
+        return await _context.BloodRequests
+            .FirstOrDefaultAsync(
+                request => request.RequestId == requestId,
+                cancellationToken);
+    }
 }

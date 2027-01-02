@@ -1,5 +1,6 @@
 ﻿using DonationService.Application.Features.BloodRequests.Queries.GetAllBloodRequests;
 using DonationService.Application.Features.BloodRequests.Commands.CreateBloodRequest;
+using DonationService.Application.Features.BloodRequests.Commands.ApproveBloodRequest;
 using DonationService.Api.Common.Responses;
 using DonationService.Domain.Entities;
 using FluentValidation;
@@ -13,17 +14,20 @@ public class BloodRequestsController : ControllerBase
 {
     private readonly GetAllBloodRequestsHandler _handler;
     private readonly CreateBloodRequestHandler _createHandler;
+    private readonly ApproveBloodRequestHandler _approveHandler;
     private readonly IValidator<CreateBloodRequestCommand> _validator;
     private readonly ILogger<BloodRequestsController> _logger;
 
     public BloodRequestsController(
         GetAllBloodRequestsHandler handler,
         CreateBloodRequestHandler createHandler,
+        ApproveBloodRequestHandler approveHandler,
         IValidator<CreateBloodRequestCommand> validator,
         ILogger<BloodRequestsController> logger)
     {
         _handler = handler;
         _createHandler = createHandler;
+        _approveHandler = approveHandler;
         _validator = validator;
         _logger = logger;
     }
@@ -86,5 +90,31 @@ public class BloodRequestsController : ControllerBase
                 new { RequestId = requestId },
                 "Blood request created successfully"));
     }
-    
+
+    [HttpPatch("{requestId:guid}/approve")]
+    public async Task<IActionResult> Approve(
+        Guid requestId,
+        CancellationToken cancellationToken)
+    {
+        _logger.LogInformation(
+            "Approving blood request {RequestId}",
+            requestId);
+
+        var command = new ApproveBloodRequestCommand(requestId);
+
+        await _approveHandler.Handle(
+            command,
+            cancellationToken);
+
+        _logger.LogInformation(
+            "Blood request {RequestId} approved successfully",
+            requestId);
+
+        return Ok(new ApiResponse<object>
+        {
+            Success = true,
+            Message = "Blood request approved successfully",
+            Data = null
+        });
+    }
 }
