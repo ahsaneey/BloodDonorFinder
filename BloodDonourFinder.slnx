@@ -8,4 +8,5 @@
   <Folder Name="/Solution Items/">
     <File Path=".gitignore" />
   </Folder>
+  <Project Path="DonationService.UnitTests/DonationService.UnitTests.csproj" Id="d7cc8555-4ce7-4b7e-925d-cf1a604f5474" />
 </Solution>
